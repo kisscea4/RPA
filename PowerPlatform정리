@@ -1,0 +1,59 @@
+Power Platform 관련 내용
+
+[연결 참조 이름 변경]
+표시 이름 = 변경 가능 (솔루션 > 연결 참조 > ⋮ > 편집)
+이름(스키마명, 예: xxx_sharepointonline) = 생성 후 변경 불가
+ -> 바꾸려면 새 연결 참조 생성 > 흐름 동작마다 새 참조로 교체 > 기존 참조 종속성 확인 후 삭제
+흐름은 스키마명으로 참조하므로 표시 이름만 바꾸면 흐름 영향 없음
+관리형으로 배포된 환경에선 수정 불가 -> 개발 환경에서 수정 후 재배포
+
+[연결 참조 담당자 변경]
+연결을 바꿔도 담당자(레코드 소유자)는 안 바뀜
+흐름 실행 계정 = 담당자가 아니라 "참조에 물린 연결의 소유자"
+담당자 변경 = 할당(Assign)
+https://<환경주소>.crm.dynamics.com/main.aspx?pagetype=entitylist&etn=connectionreference
+ -> 보기 "모든 연결 참조" > 체크 > 할당 > 사용자/팀 지정
+환경주소는 PPAC > 환경 > 환경 URL
+
+["Microsoft Dynamics 365 보안 역할이 없습니다" 에러]
+로그인 계정에 해당 환경 Dataverse 보안 역할이 없음
+(PP 관리자여도 Dataverse 화면은 역할 필요)
+ -> PP 관리자면: PPAC > 환경 > 해당 환경 > 멤버 자격 > 본인 추가 (시스템 관리자 자동 부여)
+ -> 아니면: 관리자에게 설정 > 사용자+권한 > 사용자 > 보안 역할 관리 요청
+팀/보안그룹으로 역할 받은 경우 그룹에서 빠지면 역할도 사라짐
+
+[Teams 커넥터 연결 실패]
+"Failed to get license information for the user. Ensure user has a valid Office365 license"
+ -> 연결 만드는 계정에 Teams 포함 라이선스 없음 (예: Business Premium (Teams 제외))
+ -> Teams 추가 라이선스 할당 / Teams 라이선스 있는 계정으로 연결 생성
+ -> 채널 알림만이면 Teams 워크플로(웹후크) URL로 HTTP POST 하면 라이선스 불필요
+
+[엑셀 정품인증 계속 뜰 때]
+데스크톱 앱 포함: Apps for business/enterprise, Business Standard/Premium, E3/E5 (Teams 제외 버전 포함)
+데스크톱 앱 없음: Business Basic, E1, F1/F3
+라이선스 있는데 뜨면
+ -> 파일 > 계정 에서 로그인 계정 확인 (다른 테넌트/개인 계정이면 로그아웃 후 재로그인)
+ -> 관리센터 > 사용자 > 라이선스 및 앱 > "Microsoft 365 Apps" 항목 켜져있는지
+ -> 5대 초과 여부 (office.com > 내 계정 > 앱 및 디바이스)
+ -> 안되면 자격증명관리자 MicrosoftOffice16 삭제 + %LOCALAPPDATA%\Microsoft\Office\Licenses 이름 변경 후 재로그인
+설치 종류 확인 = 레지스트리 HKLM\SOFTWARE\Microsoft\Office\ClickToRun\Configuration > ProductReleaseIds
+
+[내 라이선스 확인 - 사용자 본인]
+https://portal.office.com/account/#subscriptions
+(내 계정 > 왼쪽 메뉴 "구독")
+"사용자 고유 식별자 및 라이선스 상태" > 라이선스 목록
+ - 제품명(Microsoft 365 E5, Power Automate Premium 등)과 그 안의 서비스 항목이 한 줄씩 섞여서 나옴
+ - 목록이 길어서 Ctrl+F로 아래 키워드 찾기
+
+키워드                              의미
+Office의 최신 데스크톱 버전          설치형 엑셀/워드 가능 (없고 Office for the Web만 있으면 웹 전용)
+Microsoft Teams                      Teams 커넥터 연결 가능 (없으면 Teams 연결 생성 실패)
+Power Automate for Office 365        표준 커넥터 (M365 기본 포함)
+Power Automate Premium               프리미엄 커넥터 + 클라우드 흐름
+Power Automate RPA Attended          PAD 유인 실행
+Microsoft 365 Copilot (add-on)       M365 Copilot 라이선스
+Common Data Service                  Dataverse
+"RETIRED", "DO NOT USE" 붙은 항목    무시
+
+관리자 화면에서 볼 때: 관리센터 > 사용자 > 활성 사용자 > 해당 사용자 > 라이선스 및 앱
+(여기선 항목별 켜짐/꺼짐까지 보임)
